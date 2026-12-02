@@ -7,23 +7,23 @@ class Carve < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/markup-carve/carve-rs/releases/download/0.1.14/carve-0.1.14-aarch64-apple-darwin.tar.gz"
-      sha256 "6787862ceef5241f0967326520d33fbff378d5db45110f2c81294e37c605f9ba"
+      url "https://github.com/markup-carve/carve-rs/releases/download/0.1.15/carve-0.1.15-aarch64-apple-darwin.tar.gz"
+      sha256 "17f1f2cd81ac888e308d364609cff2f4c194e66ed19b6bad062fccdad2a5dcf5"
     end
     on_intel do
-      url "https://github.com/markup-carve/carve-rs/releases/download/0.1.14/carve-0.1.14-x86_64-apple-darwin.tar.gz"
-      sha256 "0715776ed2ea0d9960706c68fbd292a4d600d4121a3bff922e06c7efd69d90e5"
+      url "https://github.com/markup-carve/carve-rs/releases/download/0.1.15/carve-0.1.15-x86_64-apple-darwin.tar.gz"
+      sha256 "90fcf6a0e4f905570a1f165f56024354ff851dde814df5fd2598670f3e9cd71f"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/markup-carve/carve-rs/releases/download/0.1.14/carve-0.1.14-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "d0a1033eee52e7960e9f9ca2fdd59bfc8fe07bbc2e8aced89f827d947d4ffaf6"
+      url "https://github.com/markup-carve/carve-rs/releases/download/0.1.15/carve-0.1.15-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "17a04f2ce814524f93892d37234e42b73420f3085fe2268bd8f9c42150d503e6"
     end
     on_intel do
-      url "https://github.com/markup-carve/carve-rs/releases/download/0.1.14/carve-0.1.14-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "a144c8819fba545083dab08c504ed24c2f4656efeb49763414b19ede1548490d"
+      url "https://github.com/markup-carve/carve-rs/releases/download/0.1.15/carve-0.1.15-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "ac32eba083edfe674543e3cd1ae81fbb5fceee6ab56340528afdbb0fe548aea4"
     end
   end
 
