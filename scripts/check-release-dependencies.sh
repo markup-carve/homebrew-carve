@@ -3,7 +3,8 @@ set -euo pipefail
 
 formula_dir="${FORMULA_DIR:-Formula}"
 
-one_version() {
+one_version()
+{
   local name="$1" versions="$2"
   if [[ -z "${versions}" || "${versions}" == *$'\n'* ]]
   then
@@ -26,7 +27,8 @@ js_latest="$(curl -fsSL --retry 2 --max-time 20 \
   'https://registry.npmjs.org/-/package/%40markup-carve%2Fcarve/dist-tags' | jq -er .latest)"
 
 status=0
-check_pin() {
+check_pin()
+{
   local dependency="$1" pin="$2" latest="$3"
   if [[ "${pin}" != "${latest}" ]]
   then
