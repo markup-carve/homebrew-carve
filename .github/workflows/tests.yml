@@ -56,14 +56,28 @@ jobs:
           key: ${{ matrix.os }}-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
           restore-keys: ${{ matrix.os }}-rubygems-
 
+      # Full tap style is checked on Apple silicon and both Linux runners.
+      # On Intel macOS it hangs until this job's 20-minute timeout, before any
+      # formula is exercised. Run the user install and test path there directly.
       - run: brew test-bot --only-cleanup-before
+        if: matrix.os != 'macos-15-intel'
 
       - run: brew test-bot --only-setup
+        if: matrix.os != 'macos-15-intel'
 
       - run: brew test-bot --only-tap-syntax
+        if: matrix.os != 'macos-15-intel'
 
       - run: brew test-bot --only-formulae
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && matrix.os != 'macos-15-intel'
+
+      - name: Install and test both formulae on Intel macOS
+        if: matrix.os == 'macos-15-intel'
+        run: |
+          brew install --verbose markup-carve/carve/carve
+          brew test markup-carve/carve/carve
+          brew install --verbose markup-carve/carve/crv2pdf
+          brew test markup-carve/carve/crv2pdf
 
   # test-bot only exercises a formula a pull request CHANGED, so a release that
   # rewrites `Formula/carve.rb` from the carve-rs workflow - which is how every
