@@ -5,6 +5,7 @@ formula_dir="${FORMULA_DIR:-Formula}"
 
 one_version()
 {
+  set -e
   local name="$1" versions="$2"
   if [[ -z "${versions}" || "${versions}" == *$'\n'* ]]
   then
