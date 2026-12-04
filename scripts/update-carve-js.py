@@ -43,7 +43,8 @@ def update(formula):
     if not VERSION.fullmatch(latest):
         raise ValueError(f"Invalid npm latest version: {latest}")
 
-    current = resource(formula, "carve")
+    resource_name = "@markup-carve/carve" if 'resource "@markup-carve/carve"' in formula else "carve"
+    current = resource(formula, resource_name)
     current_version = re.search(r"/carve-([0-9]+\.[0-9]+\.[0-9]+)\.tgz", current["body"])
     if not current_version:
         raise ValueError("Cannot read pinned carve-js version")
@@ -56,12 +57,10 @@ def update(formula):
     expected_url = f"{REGISTRY}/@markup-carve/carve/-/carve-{latest}.tgz"
     if package.get("name") != "@markup-carve/carve" or package.get("version") != latest:
         raise ValueError("npm metadata does not match the requested engine")
-    if package.get("dependencies") != {"parse5": "^7.3.0"}:
-        raise ValueError("Engine runtime dependencies changed; update formula resources first")
-    if package.get("peerDependencies") != {"@djot/djot": "^0.3.2"}:
-        raise ValueError("Engine peer dependencies changed; review the formula first")
-    if package.get("optionalDependencies") or package.get("bundleDependencies") or package.get("bundledDependencies"):
-        raise ValueError("Engine gained optional or bundled dependencies; review the formula first")
+    previous = metadata(f"{PACKAGE}/{current_version.group(1)}")
+    for key in ("dependencies", "peerDependencies", "optionalDependencies", "bundleDependencies", "bundledDependencies"):
+        if package.get(key) != previous.get(key):
+            raise ValueError(f"Engine {key} changed; update formula resources first")
     parse5_version = pinned_version(formula, "parse5")
     entities_version = pinned_version(formula, "entities")
     parse5 = metadata(f"parse5/{parse5_version}")
