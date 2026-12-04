@@ -110,7 +110,7 @@ jobs:
         run: |
           printf '# Hello\n' > sample.crv
           carve sample.crv
-          carve sample.crv | grep -q '<h1'
+          carve sample.crv | grep '<h1' >/dev/null
 
       - name: Uninstall carve
         run: brew uninstall carve
