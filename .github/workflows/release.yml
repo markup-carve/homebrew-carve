@@ -189,7 +189,7 @@ jobs:
         run: |
           brew install --verbose markup-carve/carve/carve
           printf '# Hello\n' > sample.crv
-          carve sample.crv | grep -q '<h1'
+          carve sample.crv | grep '<h1' >/dev/null
           brew uninstall carve
 
       # Markdown, not PDF: PDF wants Chrome and two pip packages, and what this

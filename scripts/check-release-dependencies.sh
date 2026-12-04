@@ -17,9 +17,18 @@ one_version()
 rust_versions="$(sed -n 's|.*carve-rs/releases/download/\([^/\"]*\)/.*|\1|p' "${formula_dir}/carve.rb" | sort -u)"
 pdf_versions="$(sed -n 's|.*carve-pdf/archive/refs/tags/\([^/\"]*\)\.tar\.gz.*|\1|p' "${formula_dir}/crv2pdf.rb" | sort -u)"
 js_versions="$(sed -n 's|.*@markup-carve/carve/-/carve-\([^/\"]*\)\.tgz.*|\1|p' "${formula_dir}/crv2pdf.rb" | sort -u)"
-rust_pin="$(one_version carve-rs "${rust_versions}")"
-pdf_pin="$(one_version carve-pdf "${pdf_versions}")"
-js_pin="$(one_version carve-js "${js_versions}")"
+rust_pin="$(
+  set -e
+  one_version carve-rs "${rust_versions}"
+)"
+pdf_pin="$(
+  set -e
+  one_version carve-pdf "${pdf_versions}"
+)"
+js_pin="$(
+  set -e
+  one_version carve-js "${js_versions}"
+)"
 
 rust_latest="$(gh api repos/markup-carve/carve-rs/releases/latest --jq .tag_name)"
 pdf_latest="$(gh api repos/markup-carve/carve-pdf/releases/latest --jq .tag_name)"

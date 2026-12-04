@@ -1,13 +1,13 @@
 # homebrew-carve
 
-Homebrew tap for the [Carve markup language](https://markup-carve.github.io/carve/) CLI.
+Homebrew tap for the [Carve markup language](https://markup-carve.github.io/carve/) CLI for Carve 0.2 documents.
 
 ```bash
 brew install markup-carve/carve/carve
 brew install markup-carve/carve/crv2pdf
 ```
 
-`carve` is the Rust implementation's command-line renderer. It reads Carve
+`carve` is the Rust 0.2 command-line renderer. It reads Carve
 source from a file or stdin and writes HTML, Markdown, plain text or
 ANSI-colored terminal output.
 
@@ -16,11 +16,11 @@ carve README.crv > README.html
 echo '# Hello /Carve/' | carve
 ```
 
-`crv2pdf` renders a document to a paginated PDF through headless Chrome, and to
+`crv2pdf` renders Carve 0.2 documents to a paginated PDF through headless Chrome, and to
 standalone HTML, Markdown or text from the same pipeline. It arrives with a
 Carve engine already beside it, so nothing has to be npm- or composer-installed
-first. PDF output additionally needs Chrome and two Python packages, which
-`brew info crv2pdf` spells out.
+first. PDF output additionally needs Chrome and the Python `websocket-client` package.
+Pygments adds optional code highlighting; `brew info crv2pdf` lists both.
 
 ```bash
 crv2pdf report.crv report.pdf
@@ -44,7 +44,9 @@ archive, which Homebrew does not install; take those from the
 
 `Formula/crv2pdf.rb` is hand-written. To update it, set the release archive
 URL and its SHA256 after carve-pdf publishes the tag. When the JavaScript
-engine changes, update its resource URL and SHA256 too. The source archive
+engine changes, update the runtime resource closure and SHA256 values from the
+published npm metadata. The formula stages these resources without network
+access during its build. The source archive
 contains the same scripts and themes on every platform.
 
 ## Reporting a problem

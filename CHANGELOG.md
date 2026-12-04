@@ -4,6 +4,25 @@ Each version records which formula versions the tap served when it was marked.
 `brew install` reads the formulae from `main`, so a formula change reaches users
 when it merges, not when a version is tagged.
 
+## [0.2.0] - 2026-12-04
+
+The tap serves carve-rs 0.2.0 and installs carve-pdf 0.2.0 with the published carve-js 0.2.0 engine.
+
+### Breaking
+
+- Both commands now render Carve 0.2 documents. Upgrade 0.1 sources before rendering; headings no longer force a new PDF page, and the 0.1 autolink and inline footnote endnote extensions are gone.
+
+### Fixes
+
+- `crv2pdf` reports empty PDF exports and directory targets, and renders 0.2 tables, captions and containers in PDF and HTML.
+
+### Improvements
+
+- `crv2pdf` adds custom CSS and themes, citations, glossary links, indexes and highlighted code listings.
+- The staged carve-js 0.2.0 engine includes its complete runtime dependency closure for offline Homebrew builds.
+
+**Full Changelog**: https://github.com/markup-carve/homebrew-carve/compare/0.1.7...0.2.0
+
 ## [0.1.7]
 
 The tap now installs carve-rs 0.1.14, and `crv2pdf` installs carve-pdf 0.1.6 on the carve-js 0.1.17 engine, so both follow the carve 0.1.14 spec.
