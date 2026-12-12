@@ -2,8 +2,8 @@
 class Crv2pdf < Formula
   desc "Render Carve documents to paginated PDF, HTML, Markdown or text"
   homepage "https://github.com/markup-carve/carve-pdf"
-  url "https://github.com/markup-carve/carve-pdf/archive/refs/tags/0.2.0.tar.gz"
-  sha256 "baebb8d17a638ae9e3e9996cb1439380e3ebfabf757479979f7b80f4c52293b7"
+  url "https://github.com/markup-carve/carve-pdf/archive/refs/tags/0.2.1.tar.gz"
+  sha256 "47a6710d9debcafd326ed9385e15b63a004e2c2c986bea5d8382446cdf8c2d89"
   license "MIT"
   head "https://github.com/markup-carve/carve-pdf.git", branch: "main"
 
@@ -11,7 +11,7 @@ class Crv2pdf < Formula
   # below because Markdown and text output work without them.
   depends_on "node"
 
-  # The published carve-js 0.2.0 runtime closure. Each digest is computed from
+  # The published carve-js 0.2.1 runtime closure. Each digest is computed from
   # the downloaded archive after checking npm's published integrity digest.
   resource "@djot/djot" do
     url "https://registry.npmjs.org/@djot/djot/-/djot-0.3.2.tgz"
@@ -19,8 +19,8 @@ class Crv2pdf < Formula
   end
 
   resource "@markup-carve/carve" do
-    url "https://registry.npmjs.org/@markup-carve/carve/-/carve-0.2.0.tgz"
-    sha256 "37887f50ab92a76de762971e4c4c4f730776a69f571a0e84ab0bac6d86ee8bdb"
+    url "https://registry.npmjs.org/@markup-carve/carve/-/carve-0.2.1.tgz"
+    sha256 "5f459df5340118a853266876abfe1bc8c53db4e6491e878095300b75b0070f96"
   end
 
   resource "@types/debug" do
