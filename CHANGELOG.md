@@ -4,6 +4,23 @@ Each version records which formula versions the tap served when it was marked.
 `brew install` reads the formulae from `main`, so a formula change reaches users
 when it merges, not when a version is tagged.
 
+## [0.2.1] - 2026-12-15
+
+The tap is built on Carve 0.2.2 and pairs the Rust CLI with carve-pdf 0.2.1 and carve-js 0.2.2.
+
+### Fixes
+
+- `crv2pdf` restores frontmatter metadata and extension rendering and keeps `<=>` as text (#34).
+- `carve` preserves more list structure and styling when importing documents pasted from Word and Google Docs.
+
+### Improvements
+
+- `brew upgrade` installs the revised `crv2pdf` formula with carve-js 0.2.2 and two fewer runtime downloads (#35).
+- `carve merge --keep-layout` retains the edited document's spacing.
+- The README links to CI status, the latest release and the license (#33).
+
+**Full Changelog**: https://github.com/markup-carve/homebrew-carve/compare/0.2.0...0.2.1
+
 ## [0.2.0] - 2026-12-04
 
 The tap serves carve-rs 0.2.0 and installs carve-pdf 0.2.0 with the published carve-js 0.2.0 engine.
