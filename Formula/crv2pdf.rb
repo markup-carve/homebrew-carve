@@ -2,10 +2,9 @@
 class Crv2pdf < Formula
   desc "Render Carve documents to paginated PDF, HTML, Markdown or text"
   homepage "https://github.com/markup-carve/carve-pdf"
-  url "https://github.com/markup-carve/carve-pdf/archive/refs/tags/0.2.1.tar.gz"
-  sha256 "47a6710d9debcafd326ed9385e15b63a004e2c2c986bea5d8382446cdf8c2d89"
+  url "https://github.com/markup-carve/carve-pdf/archive/refs/tags/0.2.2.tar.gz"
+  sha256 "ed9654ea288302f8942dd0491aba50dcdfb67ff6ca600d9dbee4db98692b771d"
   license "MIT"
-  revision 1
   head "https://github.com/markup-carve/carve-pdf.git", branch: "main"
 
   # The staged JavaScript renderer needs Node. PDF and HTML tools are listed
