@@ -6,16 +6,18 @@ when it merges, not when a version is tagged.
 
 ## [0.2.1] - 2026-12-15
 
-The tap is built on Carve 0.2.2 and pairs the Rust CLI with carve-pdf 0.2.1 and carve-js 0.2.2.
+The tap now installs matching 0.2.2 versions of carve-rs, carve-pdf and carve-js.
 
 ### Fixes
 
+- `crv2pdf` keeps comparisons such as `!==` intact in highlighted Carve snippets (#36).
 - `crv2pdf` restores frontmatter metadata and extension rendering and keeps `<=>` as text (#34).
 - `carve` preserves more list structure and styling when importing documents pasted from Word and Google Docs.
 
 ### Improvements
 
-- `brew upgrade` installs the revised `crv2pdf` formula with carve-js 0.2.2 and two fewer runtime downloads (#35).
+- With Chrome or Chromium, `crv2pdf --html --static` exports script-free HTML. Set `SOURCE_DATE_EPOCH` for reproducible PDF timestamps (#36).
+- `crv2pdf` bundles carve-js 0.2.2 with two fewer runtime downloads (#35).
 - `carve merge --keep-layout` retains the edited document's spacing.
 - The README links to CI status, the latest release and the license (#33).
 
