@@ -12,8 +12,8 @@ class Crv2pdf < Formula
   # below because Markdown and text output work without them.
   depends_on "node"
 
-  # The published carve-js 0.2.2 runtime closure. Each digest is computed from
-  # the downloaded archive after checking npm's published integrity digest.
+  # Runtime packages for carve-js 0.2.2 and the PDF wrapper's KaTeX renderer.
+  # Each archive is checked against npm integrity before computing its digest.
   resource "@djot/djot" do
     url "https://registry.npmjs.org/@djot/djot/-/djot-0.3.2.tgz"
     sha256 "169457ee34c2a442059dbf4abe0e8e166aac65d0dbed4aa9432aa4988a823abd"
@@ -52,6 +52,11 @@ class Crv2pdf < Formula
   resource "character-reference-invalid" do
     url "https://registry.npmjs.org/character-reference-invalid/-/character-reference-invalid-2.0.1.tgz"
     sha256 "1c7cf768d20811f2e6e72b441986814c0264c668a19c73dd38ca10d66f3ecf02"
+  end
+
+  resource "commander" do
+    url "https://registry.npmjs.org/commander/-/commander-8.3.0.tgz"
+    sha256 "1b38e65f9229a84060ca5d041a58e3bc1ea374da6d933f9060ca86a67949c10b"
   end
 
   resource "debug" do
@@ -107,6 +112,11 @@ class Crv2pdf < Formula
   resource "is-hexadecimal" do
     url "https://registry.npmjs.org/is-hexadecimal/-/is-hexadecimal-2.0.1.tgz"
     sha256 "6234c672b1134b6ebc8b162eb119a4b1beebc6cd9217bdc66b2b9822570f8d81"
+  end
+
+  resource "katex" do
+    url "https://registry.npmjs.org/katex/-/katex-0.16.47.tgz"
+    sha256 "ad2d1ab2f7fcc227019784320e8a2c5218ff6bb333b36df4136d10365ae29375"
   end
 
   resource "micromark" do
@@ -310,14 +320,17 @@ class Crv2pdf < Formula
       Chrome is a cask on macOS and not in Homebrew at all on Linux, so PDF
       needs one step outside brew either way.
 
-      Math, Mermaid diagrams and Chart.js charts render when CARVE_KATEX,
-      CARVE_MERMAID or CARVE_CHART point at those packages. Unset, math prints
-      as TeX and diagrams and charts print as their source. `crv2pdf --help`
-      lists every variable.
+      Math uses the bundled KaTeX. Set CARVE_KATEX to override it.
+      For Mermaid diagrams and Chart.js charts, point CARVE_MERMAID and
+      CARVE_CHART at those packages. Otherwise they print as source.
+      `crv2pdf --help` lists every variable.
     EOS
   end
 
   test do
+    assert_path_exists libexec/"node_modules/katex/dist/katex.min.js"
+    assert_path_exists libexec/"node_modules/katex/dist/katex.min.css"
+
     (testpath/"doc.crv").write <<~CRV
       # Heading
 

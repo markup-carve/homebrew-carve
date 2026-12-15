@@ -15,7 +15,7 @@ The tap is built on Carve 0.2.2 and pairs the Rust CLI with carve-pdf 0.2.1 and 
 
 ### Improvements
 
-- `brew upgrade` installs the revised `crv2pdf` formula with carve-js 0.2.2 and four fewer runtime downloads (#35).
+- `brew upgrade` installs the revised `crv2pdf` formula with carve-js 0.2.2 and two fewer runtime downloads (#35).
 - `carve merge --keep-layout` retains the edited document's spacing.
 - The README links to CI status, the latest release and the license (#33).
 
