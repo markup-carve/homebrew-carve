@@ -5,13 +5,14 @@ class Crv2pdf < Formula
   url "https://github.com/markup-carve/carve-pdf/archive/refs/tags/0.2.1.tar.gz"
   sha256 "47a6710d9debcafd326ed9385e15b63a004e2c2c986bea5d8382446cdf8c2d89"
   license "MIT"
+  revision 1
   head "https://github.com/markup-carve/carve-pdf.git", branch: "main"
 
   # The staged JavaScript renderer needs Node. PDF and HTML tools are listed
   # below because Markdown and text output work without them.
   depends_on "node"
 
-  # The published carve-js 0.2.1 runtime closure. Each digest is computed from
+  # The published carve-js 0.2.2 runtime closure. Each digest is computed from
   # the downloaded archive after checking npm's published integrity digest.
   resource "@djot/djot" do
     url "https://registry.npmjs.org/@djot/djot/-/djot-0.3.2.tgz"
@@ -19,18 +20,13 @@ class Crv2pdf < Formula
   end
 
   resource "@markup-carve/carve" do
-    url "https://registry.npmjs.org/@markup-carve/carve/-/carve-0.2.1.tgz"
-    sha256 "5f459df5340118a853266876abfe1bc8c53db4e6491e878095300b75b0070f96"
+    url "https://registry.npmjs.org/@markup-carve/carve/-/carve-0.2.2.tgz"
+    sha256 "94f5ac648dd4301fff3670503895625354160ad4ea3497d3bd7b68934f610765"
   end
 
   resource "@types/debug" do
     url "https://registry.npmjs.org/@types/debug/-/debug-4.1.13.tgz"
     sha256 "19bb8d72e15e4fd407fb1d416aba3c42dde61fc9d50cdfdd313b85d351e56388"
-  end
-
-  resource "@types/katex" do
-    url "https://registry.npmjs.org/@types/katex/-/katex-0.16.8.tgz"
-    sha256 "f9f54494b75d6c89ed93baf96d0d73d659e52a4318d67cbc6b99671772c4be96"
   end
 
   resource "@types/ms" do
@@ -56,11 +52,6 @@ class Crv2pdf < Formula
   resource "character-reference-invalid" do
     url "https://registry.npmjs.org/character-reference-invalid/-/character-reference-invalid-2.0.1.tgz"
     sha256 "1c7cf768d20811f2e6e72b441986814c0264c668a19c73dd38ca10d66f3ecf02"
-  end
-
-  resource "commander" do
-    url "https://registry.npmjs.org/commander/-/commander-8.3.0.tgz"
-    sha256 "1b38e65f9229a84060ca5d041a58e3bc1ea374da6d933f9060ca86a67949c10b"
   end
 
   resource "debug" do
@@ -118,11 +109,6 @@ class Crv2pdf < Formula
     sha256 "6234c672b1134b6ebc8b162eb119a4b1beebc6cd9217bdc66b2b9822570f8d81"
   end
 
-  resource "katex" do
-    url "https://registry.npmjs.org/katex/-/katex-0.16.47.tgz"
-    sha256 "ad2d1ab2f7fcc227019784320e8a2c5218ff6bb333b36df4136d10365ae29375"
-  end
-
   resource "micromark" do
     url "https://registry.npmjs.org/micromark/-/micromark-4.0.3.tgz"
     sha256 "2f3f1e4dfc15279ffd246cb739200dd7ce823d047d9648938c3e3ee50be5ee02"
@@ -176,11 +162,6 @@ class Crv2pdf < Formula
   resource "micromark-extension-gfm-task-list-item" do
     url "https://registry.npmjs.org/micromark-extension-gfm-task-list-item/-/micromark-extension-gfm-task-list-item-2.1.0.tgz"
     sha256 "2af93a84aca7141d88f8967be748a2f84d5ac6dc7cdb14a62edcbbd8a27b11af"
-  end
-
-  resource "micromark-extension-math" do
-    url "https://registry.npmjs.org/micromark-extension-math/-/micromark-extension-math-3.1.0.tgz"
-    sha256 "a634d9a310781fa7385d28a66de744458a9da8330eef32952381e1ac004d05f1"
   end
 
   resource "micromark-factory-destination" do
@@ -306,6 +287,9 @@ class Crv2pdf < Formula
     resources.each do |package|
       package.stage { (libexec/"node_modules"/package.name).install Dir["*"] }
     end
+
+    # npm installs the same Djot package under both names.
+    (libexec/"node_modules/@markup-carve").install_symlink libexec/"node_modules/@djot/djot" => "djot-importer"
 
     (bin/"crv2pdf").write_env_script libexec/"crv2pdf.sh",
                                      PATH: "#{formula_opt_bin("node")}:$PATH"
