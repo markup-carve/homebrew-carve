@@ -4,6 +4,22 @@ Each version records which formula versions the tap served when it was marked.
 `brew install` reads the formulae from `main`, so a formula change reaches users
 when it merges, not when a version is tagged.
 
+## [0.2.2] - 2026-12-19
+
+The tap now installs carve-rs 0.2.3. `crv2pdf` keeps carve-pdf 0.2.2 on the carve-js 0.2.2 engine.
+
+### Fixes
+
+- When `carve` writes a document back, it keeps the spelling of untouched table rows, underlines that end in a tag and multiline image alt text. HTML import keeps code spans and stanzas in quotes and list items.
+- `carve` diagnostics point at the exact place in the source, and lint positions stay right after a byte-order mark and with CRLF line ends.
+
+### Improvements
+
+- `carve git diff` and `carve git merge` are opt-in Git drivers. The README shows the `.gitattributes` line and the two `git config` commands that enable them (#37).
+- `carve` accepts attributes on the opening line of a div or code fence, keeps frontmatter through HTML round trips, and makes style lint checks opt-in.
+
+**Full Changelog**: https://github.com/markup-carve/homebrew-carve/compare/0.2.1...0.2.2
+
 ## [0.2.1] - 2026-12-15
 
 The tap now installs matching 0.2.2 versions of carve-rs, carve-pdf and carve-js.
