@@ -20,6 +20,20 @@ carve README.crv > README.html
 echo '# Hello /Carve/' | carve
 ```
 
+`carve` 0.2.3 also ships opt-in Git diff and merge drivers. Diffs list
+document tree changes and skip rewrapped prose; merges combine independent
+edits. Installing the formula does not turn them on. Add the attributes, then
+configure each clone once:
+
+```bash
+echo '*.crv diff=carve merge=carve' >> .gitattributes
+git config --local diff.carve.command 'carve git diff'
+git config --local merge.carve.driver 'carve git merge --markers %O %A %B %P'
+```
+
+The [carve-rs README](https://github.com/markup-carve/carve-rs#semantic-git-diffs-and-merges-with-carve-rs)
+explains conflicts, exit codes and `git diff --no-ext-diff`.
+
 `crv2pdf` renders Carve 0.2 documents to a paginated PDF through headless Chrome, and to
 standalone HTML, Markdown or text from the same pipeline. It arrives with a
 Carve engine already beside it, so nothing has to be npm- or composer-installed
