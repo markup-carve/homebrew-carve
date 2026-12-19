@@ -6,7 +6,7 @@ when it merges, not when a version is tagged.
 
 ## [0.2.2] - 2026-12-19
 
-The tap now installs carve-rs 0.2.3. `crv2pdf` keeps carve-pdf 0.2.2 on the carve-js 0.2.2 engine.
+The tap now installs carve-rs 0.2.3, and `crv2pdf` moves to carve-pdf 0.2.3 on the carve-js 0.2.3 engine.
 
 ### Fixes
 
@@ -17,6 +17,7 @@ The tap now installs carve-rs 0.2.3. `crv2pdf` keeps carve-pdf 0.2.2 on the carv
 
 - `carve git diff` and `carve git merge` are opt-in Git drivers. The README shows the `.gitattributes` line and the two `git config` commands that enable them (#37).
 - `carve` accepts attributes on the opening line of a div or code fence, keeps frontmatter through HTML round trips, and makes style lint checks opt-in.
+- `crv2pdf` carries attributes written after a code fence language or div name, such as `` ``` js {.x} `` or `::: note {.x}`, into its HTML and PDF output (#39).
 
 **Full Changelog**: https://github.com/markup-carve/homebrew-carve/compare/0.2.1...0.2.2
 
