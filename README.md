@@ -2,7 +2,7 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/markup-carve/homebrew-carve/tests.yml?branch=main&label=CI)](https://github.com/markup-carve/homebrew-carve/actions/workflows/tests.yml)
 [![Release](https://img.shields.io/github/v/release/markup-carve/homebrew-carve)](https://github.com/markup-carve/homebrew-carve/releases/latest)
-[![License](https://img.shields.io/github/license/markup-carve/homebrew-carve)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Homebrew tap for the [Carve markup language](https://markup-carve.github.io/carve/) CLI for Carve 0.2 documents.
 
