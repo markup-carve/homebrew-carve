@@ -113,9 +113,9 @@ jobs:
         run: |
           set -uo pipefail
           release="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
-            --jq "[.[] | select(.tag_name == \"${VER}\")] | first")"
+            --jq "[.[] | select(.tag_name == \"${VER}\" and .draft)] | first // empty")"
           if [ -z "$release" ]; then
-            echo "::error::no release for ${VER}. Write the notes first:" \
+            echo "::error::no draft release for ${VER}. Write the notes first:" \
                  "gh release create ${VER} --draft --notes-file notes.md"
             echo "::error::if a draft DOES exist, this job could not see it -" \
                  "check that it still declares contents: write"
@@ -145,10 +145,8 @@ jobs:
           fi
           missing=""
           for v in "carve-rs ${carve_ver}" "carve-pdf ${pdf_ver}" "carve-js ${js_ver}"; do
-            case "$body" in
-              *"$v"*) ;;
-              *) missing="${missing} ${v}" ;;
-            esac
+            # The version must end here: 0.2.3 is not named by 0.2.30, 0.2.3.1 or 0.2.3-rc.1.
+            [[ "$body" =~ "$v"([.+-]?($|[^0-9A-Za-z.+-])) ]] || missing="${missing} ${v}"
           done
           if [ -n "$missing" ]; then
             echo "::error::the notes for ${VER} do not mention the formula version(s):${missing}"
@@ -272,8 +270,8 @@ jobs:
           id="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
             --jq "[.[] | select(.tag_name == \"${VER}\" and .draft)] | first | .id // empty")"
           if [ -z "$id" ]; then
-            echo "No draft release for ${VER}; nothing to publish."
-            exit 0
+            echo "::error::no draft release for ${VER}, so its notes were not published."
+            exit 1
           fi
           # `tag_name` goes with every PATCH of a release. Omit it on a DRAFT and
           # GitHub replaces the tag with a generated `untagged-*` placeholder,
