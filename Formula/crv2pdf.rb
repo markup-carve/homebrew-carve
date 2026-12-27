@@ -306,23 +306,32 @@ class Crv2pdf < Formula
 
   def caveats
     <<~EOS
-      Markdown and plain text work as installed. The rest needs software this
-      formula deliberately does not pull in, and each one degrades rather than
-      failing:
+      Markdown and plain text work as installed. This formula deliberately does
+      not pull in the software that the other outputs need.
 
-        python3            HTML and PDF output. Without it, only --md and --txt.
-        Chrome or Chromium PDF output. Set CHROME_BIN to point at one.
-        websocket-client   PDF output: pip install websocket-client
+      Required (crv2pdf stops with an error without them):
+
+        python3            HTML and PDF output.
+        Chrome or Chromium PDF and --html --static. Set CHROME_BIN to point at one.
+        websocket-client   PDF and --html --static: pip install websocket-client
+
+      Optional:
+
         Pygments           highlighted code fences; without it they render plain.
         inotify-tools      --watch wakes on a save; without it, a 1s poll.
 
       Chrome is a cask on macOS and not in Homebrew at all on Linux, so PDF
       needs one step outside brew either way.
 
-      Math uses the bundled KaTeX. Set CARVE_KATEX to override it.
-      For Mermaid diagrams and Chart.js charts, point CARVE_MERMAID and
-      CARVE_CHART at those packages. Otherwise they print as source.
-      `crv2pdf --help` lists every variable.
+      Math uses the bundled KaTeX. Set CARVE_KATEX to its dist directory to
+      override it. For Mermaid diagrams and Chart.js charts, install the npm
+      packages and set each variable to the full path of its file:
+
+        CARVE_MERMAID      node_modules/mermaid/dist/mermaid.min.js
+        CARVE_CHART        node_modules/chart.js/dist/chart.umd.js
+
+      Otherwise they print as source. The guide lists every variable:
+        https://github.com/markup-carve/carve-pdf/blob/main/docs/guide.md#environment
     EOS
   end
 

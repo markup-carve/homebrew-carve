@@ -37,8 +37,9 @@ explains conflicts, exit codes and `git diff --no-ext-diff`.
 `crv2pdf` renders Carve 0.2 documents to a paginated PDF through headless Chrome, and to
 standalone HTML, Markdown or text from the same pipeline. It arrives with a
 Carve engine already beside it, so nothing has to be npm- or composer-installed
-first. PDF output additionally needs Chrome and the Python `websocket-client` package.
-Pygments adds optional code highlighting; `brew info crv2pdf` lists both.
+first. HTML and PDF output need Python 3. PDF output additionally needs Chrome and the
+Python `websocket-client` package. Pygments adds optional code highlighting;
+`brew info crv2pdf` lists them all.
 
 ```bash
 crv2pdf report.crv report.pdf
