@@ -19,6 +19,18 @@ defaults:
     shell: bash -xeuo pipefail {0}
 
 jobs:
+  unit:
+    name: unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests
+
   # Style, audit and - on a pull request that touches the formula - a real
   # install plus the `test do` block, the way Homebrew's own taps are checked.
   test-bot:
