@@ -8,7 +8,7 @@ when it merges, not when a version is tagged.
 
 ### Improvements
 
-- `crv2pdf --help` (or `-h`) prints the usage, the options, the environment variables and the tools each output format needs (#42).
+- `crv2pdf --help` (or `-h`) prints the usage, the options, the main environment variables and the tools each output format needs (#43).
 
 ## [0.2.2] - 2026-12-19
 

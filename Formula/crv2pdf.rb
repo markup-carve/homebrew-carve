@@ -379,13 +379,16 @@ class Crv2pdf < Formula
       --plantuml-server --version --help
     ].each { |option| assert_match(/^  (-\w, )?#{option}\b/, help) }
     assert_equal help, shell_output("#{bin}/crv2pdf -h")
+    # The caveats tell users to set these two.
+    assert_match(/^  CARVE_MERMAID\b/, help)
+    assert_match(/^  CARVE_CHART\b/, help)
   end
 end
 
 __END__
 --- a/crv2pdf.sh
 +++ b/crv2pdf.sh
-@@ -72,12 +72,89 @@
+@@ -72,12 +72,94 @@
  META_FILE=""
  THEME=""
  POS=()
@@ -412,8 +415,10 @@ __END__
 +  --static=images        the same, with formulas and diagrams as PNG images
 +
 +Output and watching:
-+  --out-dir DIR          write the output files to DIR
-+  -w, --watch            rebuild when a source changes; takes a single input
++  --out-dir DIR          write the output files to DIR; every name given is an
++                         input then
++  -w, --watch            rebuild when a source changes; takes a single input,
++                         a second name is the output file and is overwritten
 +
 +Styling:
 +  --css FILE             add a stylesheet (repeatable)
@@ -436,7 +441,7 @@ __END__
 +  --                     treat everything after it as file names
 +
 +Required tools:
-+  Node.js 20+ or PHP 8.2+, with a Carve 0.2.1+ engine
++  Node.js 20+ or PHP 8.2+, with a Carve 0.2 engine (0.2.1 or later)
 +                         every format
 +  python3                --pdf, --html
 +  websocket-client (Python package)
@@ -456,6 +461,8 @@ __END__
 +  CARVE_JS               carve-js checkout or dist/index.js
 +  CARVE_PHP_AUTOLOAD     Composer autoloader that provides carve-php
 +  CARVE_KATEX            KaTeX dist directory
++  CARVE_MERMAID          full path of mermaid.min.js, for diagrams
++  CARVE_CHART            full path of chart.umd.js, for charts
 +  CARVE_PLANTUML_JAR     default for --plantuml-jar
 +  CARVE_PLANTUML_SERVER  default for --plantuml-server
 +  CARVE_SMART_LOCALE     locale for smart quotes (default: en)
@@ -464,7 +471,8 @@ __END__
 +  CARVE_CHROME_NO_SANDBOX=1
 +                         start Chrome without its sandbox
 +
-+More: https://github.com/markup-carve/carve-pdf/blob/main/docs/guide.md
++More options and all variables:
++  https://github.com/markup-carve/carve-pdf/blob/main/docs/guide.md
 +HELP
 +}
  need_value() {  # need_value <flag> <remaining args...>
