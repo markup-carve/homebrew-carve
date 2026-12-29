@@ -413,7 +413,7 @@ __END__
 +
 +Output and watching:
 +  --out-dir DIR          write the output files to DIR
-+  -w, --watch            rebuild when the input, an include or a style changes
++  -w, --watch            rebuild when a source changes; takes a single input
 +
 +Styling:
 +  --css FILE             add a stylesheet (repeatable)
@@ -436,7 +436,7 @@ __END__
 +  --                     treat everything after it as file names
 +
 +Required tools:
-+  Node.js 20+ or PHP 8.2+, with its Carve 0.2 engine
++  Node.js 20+ or PHP 8.2+, with a Carve 0.2.1+ engine
 +                         every format
 +  python3                --pdf, --html
 +  websocket-client (Python package)
