@@ -388,7 +388,7 @@ end
 __END__
 --- a/crv2pdf.sh
 +++ b/crv2pdf.sh
-@@ -72,12 +72,94 @@
+@@ -72,12 +72,93 @@
  META_FILE=""
  THEME=""
  POS=()
@@ -415,10 +415,9 @@ __END__
 +  --static=images        the same, with formulas and diagrams as PNG images
 +
 +Output and watching:
-+  --out-dir DIR          write the output files to DIR; every name given is an
-+                         input then
-+  -w, --watch            rebuild when a source changes; takes a single input,
-+                         a second name is the output file and is overwritten
++  --out-dir DIR          write the output files to DIR; give only input names
++  -w, --watch            rebuild when a source changes; takes a single input;
++                         without --out-dir, a second name is the output file
 +
 +Styling:
 +  --css FILE             add a stylesheet (repeatable)
@@ -471,7 +470,7 @@ __END__
 +  CARVE_CHROME_NO_SANDBOX=1
 +                         start Chrome without its sandbox
 +
-+More options and all variables:
++More details and all variables:
 +  https://github.com/markup-carve/carve-pdf/blob/main/docs/guide.md
 +HELP
 +}
