@@ -4,6 +4,12 @@ Each version records which formula versions the tap served when it was marked.
 `brew install` reads the formulae from `main`, so a formula change reaches users
 when it merges, not when a version is tagged.
 
+## [Unreleased]
+
+### Improvements
+
+- `crv2pdf --help` (or `-h`) prints the usage, the options, the environment variables and the tools each output format needs (#42).
+
 ## [0.2.2] - 2026-12-19
 
 The tap now installs carve-rs 0.2.3, and `crv2pdf` moves to carve-pdf 0.2.3 on the carve-js 0.2.3 engine.
