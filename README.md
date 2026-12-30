@@ -65,8 +65,9 @@ archive, which Homebrew does not install; take those from the
 `Formula/crv2pdf.rb` is hand-written. To update it, set the release archive
 URL and its SHA256 after carve-pdf publishes the tag, and drop any backport
 patch and `revision` the new release makes obsolete. When the JavaScript
-engine changes, update the runtime resource closure and SHA256 values from the
-published npm metadata. The formula stages these resources without network
+engine changes, run `python3 scripts/update-carve-js.py`. It pins the newest
+published carve-js and raises `revision`, or names the npm resources that have
+to change first. The formula stages these resources without network
 access during its build. The source archive
 contains the same scripts and themes on every platform.
 

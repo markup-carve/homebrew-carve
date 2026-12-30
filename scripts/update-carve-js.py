@@ -7,9 +7,11 @@ import json
 import re
 import sys
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REGISTRY = "https://registry.npmjs.org"
+PACKAGE_NAME = "@markup-carve/carve"
 PACKAGE = "%40markup-carve%2Fcarve"
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
 
@@ -24,18 +26,78 @@ def metadata(path):
 
 
 def resource(formula, name):
-    match = re.search(rf'  resource "{name}" do\n(?P<body>.*?)\n  end', formula, re.S)
+    match = re.search(rf'  resource "{re.escape(name)}" do\n(?P<body>.*?)\n  end', formula, re.S)
     if not match:
         raise ValueError(f"Missing {name} resource")
     return match
 
 
-def pinned_version(formula, name):
-    body = resource(formula, name)["body"]
-    match = re.search(rf'/({re.escape(name)})-([0-9]+\.[0-9]+\.[0-9]+)\.tgz"', body)
+def pinned_versions(formula):
+    versions = {}
+    for name in re.findall(r'^  resource "([^"]+)" do$', formula, re.M):
+        prefix = re.escape(f"{REGISTRY}/{name}/-/{name.rpartition('/')[2]}-")
+        match = re.search(rf'^ *url "{prefix}([0-9]+\.[0-9]+\.[0-9]+)\.tgz"$', resource(formula, name)["body"], re.M)
+        if not match:
+            raise ValueError(f"The {name} resource does not download a release of {name}")
+        versions[name] = match.group(1)
+    return versions
+
+
+def satisfies(version, wanted):
+    if wanted == "*":
+        return True
+    match = re.fullmatch(r"([~^]?)([0-9]+\.[0-9]+\.[0-9]+)", wanted)
     if not match:
-        raise ValueError(f"Cannot read {name} resource version")
-    return match.group(2)
+        return None
+    operator, low = match.group(1), tuple(map(int, match.group(2).split(".")))
+    have = tuple(map(int, version.split(".")))
+    if operator == "":
+        return have == low
+    # A caret range keeps everything up to the first non-zero part.
+    fixed = 2 if operator == "~" else next((i for i, part in enumerate(low) if part), 2) + 1
+    return have >= low and have[:fixed] == low[:fixed]
+
+
+def requirements(manifest):
+    optional = manifest.get("peerDependenciesMeta", {})
+    peers = manifest.get("peerDependencies", {}).items()
+    required = {name: wanted for name, wanted in peers if not optional.get(name, {}).get("optional")}
+    return {**required, **manifest.get("dependencies", {})}.items()
+
+
+def check_closure(formula, engine):
+    """Fail unless the resources are exactly the engine's and KaTeX's runtime packages."""
+    pins = pinned_versions(formula) | {PACKAGE_NAME: engine["version"]}
+    if "katex" not in pins:
+        raise ValueError("Missing katex resource")
+    problems, seen = [], {PACKAGE_NAME, "katex"}
+    manifests = [engine, metadata(f"katex/{pins['katex']}")]
+    while manifests:
+        found = set()
+        for manifest in manifests:
+            for name, wanted in requirements(manifest):
+                if wanted.startswith("npm:"):
+                    alias, (name, _, wanted) = name, wanted.removeprefix("npm:").rpartition("@")
+                    scope, _, base = f"node_modules/{alias}".rpartition("/")
+                    link = f'(libexec/"{scope}").install_symlink libexec/"node_modules/{name}" => "{base}"'
+                    if not re.search(rf"^ *{re.escape(link)}$", formula, re.M):
+                        problems.append(f"{alias} is not linked to {name}")
+                if name not in pins:
+                    problems.append(f"{name} {wanted} has no resource")
+                elif (fits := satisfies(pins[name], wanted)) is None:
+                    problems.append(f"{name} has the unsupported range {wanted}")
+                elif not fits:
+                    problems.append(f"{name} {pins[name]} does not satisfy {wanted}")
+                elif name not in seen:
+                    found.add(name)
+                seen.add(name)
+        with ThreadPoolExecutor(8) as pool:
+            manifests = list(pool.map(lambda name: metadata(f"{name.replace('/', '%2F')}/{pins[name]}"), sorted(found)))
+    # Unmet entries hide their own dependencies, so look for extras only in a complete closure.
+    if not problems:
+        problems = [f"{name} is no longer needed" for name in pins.keys() - seen]
+    if problems:
+        raise ValueError("update the formula resources first: " + "; ".join(sorted(set(problems))))
 
 
 def update(formula):
@@ -43,33 +105,23 @@ def update(formula):
     if not VERSION.fullmatch(latest):
         raise ValueError(f"Invalid npm latest version: {latest}")
 
-    resource_name = "@markup-carve/carve" if 'resource "@markup-carve/carve"' in formula else "carve"
-    current = resource(formula, resource_name)
+    current = resource(formula, PACKAGE_NAME)
     current_version = re.search(r"/carve-([0-9]+\.[0-9]+\.[0-9]+)\.tgz", current["body"])
     if not current_version:
         raise ValueError("Cannot read pinned carve-js version")
-    if f"/carve-{latest}.tgz\"" in current["body"]:
-        return formula, latest, False
     if tuple(map(int, latest.split("."))) < tuple(map(int, current_version.group(1).split("."))):
         raise ValueError("npm latest would downgrade the pinned engine")
 
     package = metadata(f"{PACKAGE}/{latest}")
     expected_url = f"{REGISTRY}/@markup-carve/carve/-/carve-{latest}.tgz"
-    if package.get("name") != "@markup-carve/carve" or package.get("version") != latest:
+    if package.get("name") != PACKAGE_NAME or package.get("version") != latest:
         raise ValueError("npm metadata does not match the requested engine")
-    previous = metadata(f"{PACKAGE}/{current_version.group(1)}")
-    for key in ("dependencies", "peerDependencies", "optionalDependencies", "bundleDependencies", "bundledDependencies"):
-        if package.get(key) != previous.get(key):
-            raise ValueError(f"Engine {key} changed; update formula resources first")
-    parse5_version = pinned_version(formula, "parse5")
-    entities_version = pinned_version(formula, "entities")
-    parse5 = metadata(f"parse5/{parse5_version}")
-    if parse5.get("dependencies") != {"entities": "^6.0.0"}:
-        raise ValueError("parse5 runtime dependencies changed; update formula resources first")
-    if not parse5_version.startswith("7.") or tuple(map(int, parse5_version.split("."))) < (7, 3, 0):
-        raise ValueError("Pinned parse5 does not satisfy the engine dependency")
-    if not entities_version.startswith("6."):
-        raise ValueError("Pinned entities does not satisfy the parse5 dependency")
+    for key in ("optionalDependencies", "bundleDependencies", "bundledDependencies"):
+        if package.get(key):
+            raise ValueError(f"Engine has {key}; decide how the formula provides them")
+    check_closure(formula, package)
+    if current_version.group(1) == latest:
+        return formula, latest, False
 
     dist = package.get("dist", {})
     if dist.get("tarball") != expected_url:
