@@ -6,9 +6,19 @@ when it merges, not when a version is tagged.
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-30
+
+`crv2pdf` can now explain itself: `--help` lists every option, and the install notes name the software each output format needs. The tap serves carve-rs 0.2.3, and `crv2pdf` runs carve-pdf 0.2.3 on carve-js 0.2.3.
+
+### Fixes
+
+- The `crv2pdf` install notes separate required from optional software. HTML needs Python 3; PDF also needs Chrome or Chromium and the Python `websocket-client` package. They also name the exact files to set for Mermaid diagrams and Chart.js charts (#40).
+
 ### Improvements
 
 - `crv2pdf --help` (or `-h`) prints the usage, the options, the main environment variables and the tools each output format needs (#43).
+
+**Full Changelog**: https://github.com/markup-carve/homebrew-carve/compare/0.2.2...0.2.3
 
 ## [0.2.2] - 2026-12-19
 
