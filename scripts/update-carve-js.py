@@ -36,7 +36,7 @@ def pinned_versions(formula):
     versions = {}
     for name in re.findall(r'^  resource "([^"]+)" do$', formula, re.M):
         prefix = re.escape(f"{REGISTRY}/{name}/-/{name.rpartition('/')[2]}-")
-        match = re.search(rf'url "{prefix}([0-9]+\.[0-9]+\.[0-9]+)\.tgz"', resource(formula, name)["body"])
+        match = re.search(rf'^ *url "{prefix}([0-9]+\.[0-9]+\.[0-9]+)\.tgz"$', resource(formula, name)["body"], re.M)
         if not match:
             raise ValueError(f"The {name} resource does not download a release of {name}")
         versions[name] = match.group(1)
@@ -67,7 +67,7 @@ def requirements(manifest):
 
 def check_closure(formula, engine):
     """Fail unless the resources are exactly the engine's and KaTeX's runtime packages."""
-    pins = pinned_versions(formula)
+    pins = pinned_versions(formula) | {PACKAGE_NAME: engine["version"]}
     if "katex" not in pins:
         raise ValueError("Missing katex resource")
     problems, seen = [], {PACKAGE_NAME, "katex"}
@@ -80,7 +80,7 @@ def check_closure(formula, engine):
                     alias, (name, _, wanted) = name, wanted.removeprefix("npm:").rpartition("@")
                     scope, _, base = f"node_modules/{alias}".rpartition("/")
                     link = f'(libexec/"{scope}").install_symlink libexec/"node_modules/{name}" => "{base}"'
-                    if link not in formula:
+                    if not re.search(rf"^ *{re.escape(link)}$", formula, re.M):
                         problems.append(f"{alias} is not linked to {name}")
                 if name not in pins:
                     problems.append(f"{name} {wanted} has no resource")

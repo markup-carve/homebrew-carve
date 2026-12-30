@@ -97,6 +97,21 @@ class UpdateCarveJsTest(unittest.TestCase):
         packages["entities/6.0.1"]["peerDependenciesMeta"] = {"fault": {"optional": True}}
         self.assertFalse(self.update(formula(), packages)[2])
 
+    def test_checks_peers_against_the_new_engine(self):
+        packages = registry()
+        text = formula(parse5="8.1.1", entities="9.0.0")
+        packages["entities/9.0.0"] = {"peerDependencies": {"@markup-carve/carve": "0.2.4"}}
+        self.assertTrue(self.update(text, packages)[2])
+        packages["entities/9.0.0"] = {"peerDependencies": {"@markup-carve/carve": "0.2.3"}}
+        with self.assertRaisesRegex(ValueError, "carve 0.2.4 does not satisfy 0.2.3"):
+            self.update(text, packages)
+
+    def test_ignores_a_commented_url(self):
+        old = '    url "https://registry.npmjs.org/entities/-/entities-'
+        text = formula(entities="9.0.0").replace(old, f'    # {old.strip()}6.0.1.tgz"\n{old}')
+        with self.assertRaisesRegex(ValueError, r"entities 9\.0\.0 does not satisfy"):
+            self.update(text, registry("0.2.3", {"parse5": "^7.3.0"}))
+
     def test_rejects_the_archive_of_another_package(self):
         text = formula().replace("/entities/-/entities-6.0.1", "/parse5/-/parse5-6.0.1")
         with self.assertRaisesRegex(ValueError, "entities resource does not download"):
@@ -106,6 +121,8 @@ class UpdateCarveJsTest(unittest.TestCase):
         packages = registry("0.2.3", {"parse5": "^7.3.0", "@scope/alias": "npm:entities@6.0.1"})
         link = '(libexec/"node_modules/{}").install_symlink libexec/"node_modules/{}" => "alias"\n'
         self.assertFalse(self.update(formula() + link.format("@scope", "entities"), packages)[2])
+        with self.assertRaisesRegex(ValueError, "@scope/alias is not linked to entities"):
+            self.update(formula() + "  # " + link.format("@scope", "entities"), packages)
         for scope, target in (("@other", "entities"), ("@scope", "parse5")):
             with self.subTest(scope=scope, target=target), \
                     self.assertRaisesRegex(ValueError, "@scope/alias is not linked to entities"):
