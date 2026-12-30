@@ -33,10 +33,13 @@ def resource(formula, name):
 
 
 def pinned_versions(formula):
-    pattern = r'  resource "([^"]+)" do\n    url "[^"]*-([0-9]+\.[0-9]+\.[0-9]+)\.tgz"'
-    versions = dict(re.findall(pattern, formula))
-    if len(versions) != formula.count('  resource "'):
-        raise ValueError("Cannot read every resource version")
+    versions = {}
+    for name in re.findall(r'^  resource "([^"]+)" do$', formula, re.M):
+        prefix = re.escape(f"{REGISTRY}/{name}/-/{name.rpartition('/')[2]}-")
+        match = re.search(rf'url "{prefix}([0-9]+\.[0-9]+\.[0-9]+)\.tgz"', resource(formula, name)["body"])
+        if not match:
+            raise ValueError(f"The {name} resource does not download a release of {name}")
+        versions[name] = match.group(1)
     return versions
 
 
@@ -45,7 +48,7 @@ def satisfies(version, wanted):
         return True
     match = re.fullmatch(r"([~^]?)([0-9]+\.[0-9]+\.[0-9]+)", wanted)
     if not match:
-        raise ValueError(f"Unsupported dependency range: {wanted}")
+        return None
     operator, low = match.group(1), tuple(map(int, match.group(2).split(".")))
     have = tuple(map(int, version.split(".")))
     if operator == "":
@@ -55,23 +58,35 @@ def satisfies(version, wanted):
     return have >= low and have[:fixed] == low[:fixed]
 
 
+def requirements(manifest):
+    optional = manifest.get("peerDependenciesMeta", {})
+    peers = manifest.get("peerDependencies", {}).items()
+    required = {name: wanted for name, wanted in peers if not optional.get(name, {}).get("optional")}
+    return {**required, **manifest.get("dependencies", {})}.items()
+
+
 def check_closure(formula, engine):
     """Fail unless the resources are exactly the engine's and KaTeX's runtime packages."""
     pins = pinned_versions(formula)
+    if "katex" not in pins:
+        raise ValueError("Missing katex resource")
     problems, seen = [], {PACKAGE_NAME, "katex"}
-    manifests = [engine, metadata(f"katex/{pins['katex']}")] if "katex" in pins else [engine]
+    manifests = [engine, metadata(f"katex/{pins['katex']}")]
     while manifests:
         found = set()
         for manifest in manifests:
-            for name, wanted in manifest.get("dependencies", {}).items():
+            for name, wanted in requirements(manifest):
                 if wanted.startswith("npm:"):
-                    alias = name.rpartition("/")[2]
-                    if f'=> "{alias}"' not in formula:
-                        problems.append(f"{name} needs a symlink")
-                    name, _, wanted = wanted.removeprefix("npm:").rpartition("@")
+                    alias, (name, _, wanted) = name, wanted.removeprefix("npm:").rpartition("@")
+                    scope, _, base = f"node_modules/{alias}".rpartition("/")
+                    link = f'(libexec/"{scope}").install_symlink libexec/"node_modules/{name}" => "{base}"'
+                    if link not in formula:
+                        problems.append(f"{alias} is not linked to {name}")
                 if name not in pins:
                     problems.append(f"{name} {wanted} has no resource")
-                elif not satisfies(pins[name], wanted):
+                elif (fits := satisfies(pins[name], wanted)) is None:
+                    problems.append(f"{name} has the unsupported range {wanted}")
+                elif not fits:
                     problems.append(f"{name} {pins[name]} does not satisfy {wanted}")
                 elif name not in seen:
                     found.add(name)
@@ -101,7 +116,7 @@ def update(formula):
     expected_url = f"{REGISTRY}/@markup-carve/carve/-/carve-{latest}.tgz"
     if package.get("name") != PACKAGE_NAME or package.get("version") != latest:
         raise ValueError("npm metadata does not match the requested engine")
-    for key in ("peerDependencies", "optionalDependencies", "bundleDependencies", "bundledDependencies"):
+    for key in ("optionalDependencies", "bundleDependencies", "bundledDependencies"):
         if package.get(key):
             raise ValueError(f"Engine has {key}; decide how the formula provides them")
     check_closure(formula, package)

@@ -16,7 +16,7 @@ ENGINE_URL = "https://registry.npmjs.org/@markup-carve/carve/-/carve-{}.tgz"
 
 
 def formula(**pins):
-    pins = {"@markup-carve/carve": "0.2.3", "parse5": "7.3.0", "entities": "6.0.1"} | pins
+    pins = {"@markup-carve/carve": "0.2.3", "parse5": "7.3.0", "entities": "6.0.1", "katex": "0.16.47"} | pins
     blocks = "\n".join(
         f'  resource "{name}" do\n    url "https://registry.npmjs.org/{name}/-/'
         f'{name.rpartition("/")[2]}-{version}.tgz"\n    sha256 "{"0" * 64}"\n  end\n'
@@ -37,6 +37,7 @@ def registry(latest="0.2.4", dependencies=None):
         },
         "parse5/7.3.0": {"dependencies": {"entities": "^6.0.0"}},
         "parse5/8.1.1": {"dependencies": {"entities": "^9.0.0"}},
+        "katex/0.16.47": {},
         "entities/6.0.1": {},
         "entities/9.0.0": {},
     }
@@ -80,8 +81,35 @@ class UpdateCarveJsTest(unittest.TestCase):
         ):
             with self.subTest(version=version, wanted=wanted):
                 self.assertEqual(updater.satisfies(version, wanted), expected)
-        with self.assertRaisesRegex(ValueError, "Unsupported dependency range"):
-            updater.satisfies("1.2.3", ">=1.0.0")
+        self.assertIsNone(updater.satisfies("1.2.3", ">=1.0.0"))
+        with self.assertRaisesRegex(ValueError, "parse5 has the unsupported range >=7.0.0"):
+            self.update(formula(), registry(dependencies={"parse5": ">=7.0.0"}))
+
+    def test_requires_katex(self):
+        with self.assertRaisesRegex(ValueError, "Missing katex resource"):
+            self.update(formula(katex=None), registry("0.2.3", {"parse5": "^7.3.0"}))
+
+    def test_requires_peers_unless_optional(self):
+        packages = registry("0.2.3", {"parse5": "^7.3.0"})
+        packages["entities/6.0.1"] = {"peerDependencies": {"fault": "^2.0.0"}}
+        with self.assertRaisesRegex(ValueError, r"fault \^2\.0\.0 has no resource"):
+            self.update(formula(), packages)
+        packages["entities/6.0.1"]["peerDependenciesMeta"] = {"fault": {"optional": True}}
+        self.assertFalse(self.update(formula(), packages)[2])
+
+    def test_rejects_the_archive_of_another_package(self):
+        text = formula().replace("/entities/-/entities-6.0.1", "/parse5/-/parse5-6.0.1")
+        with self.assertRaisesRegex(ValueError, "entities resource does not download"):
+            self.update(text, registry("0.2.3", {"parse5": "^7.3.0"}))
+
+    def test_checks_both_ends_of_an_alias(self):
+        packages = registry("0.2.3", {"parse5": "^7.3.0", "@scope/alias": "npm:entities@6.0.1"})
+        link = '(libexec/"node_modules/{}").install_symlink libexec/"node_modules/{}" => "alias"\n'
+        self.assertFalse(self.update(formula() + link.format("@scope", "entities"), packages)[2])
+        for scope, target in (("@other", "entities"), ("@scope", "parse5")):
+            with self.subTest(scope=scope, target=target), \
+                    self.assertRaisesRegex(ValueError, "@scope/alias is not linked to entities"):
+                self.update(formula() + link.format(scope, target), packages)
 
 
 if __name__ == "__main__":
