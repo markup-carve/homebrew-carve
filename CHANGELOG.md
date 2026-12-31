@@ -8,7 +8,7 @@ when it merges, not when a version is tagged.
 
 ## [0.2.3] - 2026-12-31
 
-The tap now installs carve-rs 0.2.4, and `crv2pdf` moves to carve-pdf 0.2.4 on carve-js 0.2.4. `crv2pdf` no longer overwrites your source files by mistake and explains its options with `--help`.
+The tap now installs carve-rs 0.2.5, and `crv2pdf` moves to carve-pdf 0.2.4 on carve-js 0.2.5. `crv2pdf` no longer overwrites your source files by mistake and explains its options with `--help`.
 
 ### Breaking
 
@@ -16,6 +16,7 @@ The tap now installs carve-rs 0.2.4, and `crv2pdf` moves to carve-pdf 0.2.4 on c
 
 ### Fixes
 
+- `carve import` no longer writes a line such as `\{widths=,30}` above an imported HTML table. If you imported HTML with carve 0.2.4 from this tap, look for that line in your files (#46).
 - `crv2pdf` refuses an output that is the input or another `.crv` or `.carve` file, as in `crv2pdf README.md b.crv`. It used to replace that file (#45).
 - `carve fmt` keeps more of a document as written and reports each loss at its place. `"Note:"` ends in a closing quote in both tools (#45).
 - `crv2pdf` updates its HTML parser `parse5` to 8.1.1 for GHSA-wp8c-jm64-5g84 (#45).
