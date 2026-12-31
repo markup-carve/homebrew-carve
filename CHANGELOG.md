@@ -18,7 +18,7 @@ The tap now installs carve-rs 0.2.5, and `crv2pdf` moves to carve-pdf 0.2.4 on c
 
 - `carve import` no longer writes a line such as `\{widths=,30}` above an imported HTML table. If you imported HTML with carve 0.2.4 from this tap, look for that line in your files (#46).
 - `crv2pdf` refuses an output that is the input or another `.crv` or `.carve` file, as in `crv2pdf README.md b.crv`. It used to replace that file (#45).
-- `carve fmt` keeps more of a document as written and reports each loss at its place. `"Note:"` ends in a closing quote in both tools (#45).
+- `carve fmt` escapes some text differently, for example `a \<b> c` for `a <b> c`. The rendered result stays the same. Run it again if `carve fmt --check` fails. `"Note:"` ends in a closing quote in both tools (#45).
 - `crv2pdf` updates its HTML parser `parse5` to 8.1.1 for GHSA-wp8c-jm64-5g84 (#45).
 - The `crv2pdf` install notes separate required from optional software. HTML needs Python 3; PDF also needs Chrome or Chromium and the Python `websocket-client` package. They also name the exact files to set for Mermaid diagrams and Chart.js charts (#40).
 
