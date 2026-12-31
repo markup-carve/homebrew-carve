@@ -6,12 +6,19 @@ when it merges, not when a version is tagged.
 
 ## [Unreleased]
 
-## [0.2.3] - 2026-12-30
+## [0.2.3] - 2026-12-31
 
-`crv2pdf` can now explain itself: `--help` lists every option, and the install notes name the software each output format needs. The tap serves carve-rs 0.2.3, and `crv2pdf` runs carve-pdf 0.2.3 on carve-js 0.2.3.
+The tap now installs carve-rs 0.2.4, and `crv2pdf` moves to carve-pdf 0.2.4 on carve-js 0.2.4. `crv2pdf` no longer overwrites your source files by mistake and explains its options with `--help`.
+
+### Breaking
+
+- One document expands at most 1,000 includes, in `carve` and in `crv2pdf`. Any further include stays as written, with a warning. Split larger documents (#45).
 
 ### Fixes
 
+- `crv2pdf` refuses an output that is the input or another `.crv` or `.carve` file, as in `crv2pdf README.md b.crv`. It used to replace that file (#45).
+- `carve fmt` keeps more of a document as written and reports each loss at its place. `"Note:"` ends in a closing quote in both tools (#45).
+- `crv2pdf` updates its HTML parser `parse5` to 8.1.1 for GHSA-wp8c-jm64-5g84 (#45).
 - The `crv2pdf` install notes separate required from optional software. HTML needs Python 3; PDF also needs Chrome or Chromium and the Python `websocket-client` package. They also name the exact files to set for Mermaid diagrams and Chart.js charts (#40).
 
 ### Improvements

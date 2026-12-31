@@ -20,7 +20,7 @@ carve README.crv > README.html
 echo '# Hello /Carve/' | carve
 ```
 
-`carve` 0.2.3 also ships opt-in Git diff and merge drivers. Diffs list
+`carve` also ships opt-in Git diff and merge drivers. Diffs list
 document tree changes and skip rewrapped prose; merges combine independent
 edits. Installing the formula does not turn them on. Add the attributes, then
 configure each clone once:
