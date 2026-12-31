@@ -5,13 +5,14 @@ class Crv2pdf < Formula
   url "https://github.com/markup-carve/carve-pdf/archive/refs/tags/0.2.4.tar.gz"
   sha256 "06b74f61300d4396ddb91af1d3fc9d4fefa4dfb467dc2bf6265948997bcb9b6f"
   license "MIT"
+  revision 1
   head "https://github.com/markup-carve/carve-pdf.git", branch: "main"
 
   # The staged JavaScript renderer needs Node. PDF and HTML tools are listed
   # below because Markdown and text output work without them.
   depends_on "node"
 
-  # Runtime packages for carve-js 0.2.4 and the PDF wrapper's KaTeX renderer.
+  # Runtime packages for carve-js 0.2.5 and the PDF wrapper's KaTeX renderer.
   # Each archive is checked against npm integrity before computing its digest.
   resource "@djot/djot" do
     url "https://registry.npmjs.org/@djot/djot/-/djot-0.3.2.tgz"
@@ -19,8 +20,8 @@ class Crv2pdf < Formula
   end
 
   resource "@markup-carve/carve" do
-    url "https://registry.npmjs.org/@markup-carve/carve/-/carve-0.2.4.tgz"
-    sha256 "a4dd8a911866ffbc92462ae82b898aa99465f377630f3fdd0c8d5c588b0c5bbf"
+    url "https://registry.npmjs.org/@markup-carve/carve/-/carve-0.2.5.tgz"
+    sha256 "92af0352b1076ee0faef561bac87f73ad62b9c85d6dbd872bd6b9c1758c9cfaa"
   end
 
   resource "@types/debug" do
