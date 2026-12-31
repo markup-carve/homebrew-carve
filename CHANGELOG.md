@@ -6,9 +6,26 @@ when it merges, not when a version is tagged.
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-31
+
+The tap now installs carve-rs 0.2.4, and `crv2pdf` moves to carve-pdf 0.2.4 on carve-js 0.2.4. `crv2pdf` no longer overwrites your source files by mistake and explains its options with `--help`.
+
+### Breaking
+
+- One document expands at most 1,000 includes, in `carve` and in `crv2pdf`. Any further include stays as written, with a warning. Split larger documents (#45).
+
+### Fixes
+
+- `crv2pdf` refuses an output that is the input or another `.crv` or `.carve` file, as in `crv2pdf README.md b.crv`. It used to replace that file (#45).
+- `carve fmt` keeps more of a document as written and reports each loss at its place. `"Note:"` ends in a closing quote in both tools (#45).
+- `crv2pdf` updates its HTML parser `parse5` to 8.1.1 for GHSA-wp8c-jm64-5g84 (#45).
+- The `crv2pdf` install notes separate required from optional software. HTML needs Python 3; PDF also needs Chrome or Chromium and the Python `websocket-client` package. They also name the exact files to set for Mermaid diagrams and Chart.js charts (#40).
+
 ### Improvements
 
 - `crv2pdf --help` (or `-h`) prints the usage, the options, the main environment variables and the tools each output format needs (#43).
+
+**Full Changelog**: https://github.com/markup-carve/homebrew-carve/compare/0.2.2...0.2.3
 
 ## [0.2.2] - 2026-12-19
 
